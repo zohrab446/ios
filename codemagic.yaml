@@ -20,7 +20,7 @@ workflows:
             CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
           STATUS=$?
           echo "=== HATALAR ==="
-          grep -n "error:" build.log | head -30
+                    grep -nE "error:|Permission denied|command not found|PhaseScriptExecution|No such file" build.log | head -30
           exit $STATUS
     artifacts:
       - build/ios/**/*.app
