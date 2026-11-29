@@ -2,25 +2,41 @@ workflows:
   ios-workflow:
     name: iOS Workflow
     instance_type: mac_mini_m2
-    max_build_duration: 60
+    max_build_duration: 90
+    integrations:
+      app_store_connect: codemagic
     environment:
+      groups:
+        - ios_credentials
       xcode: latest
-      cocoapods: default
+      vars:
+        BUNDLE_ID: "com.sirket.uygulama"
     scripts:
-      - name: Build iOS (imzasız test)
+      - name: Betik izinleri
         script: |
-          set -o pipefail
-          xcodebuild build \
-            -project "Unity-iPhone.xcodeproj" \
-            -scheme "Unity-iPhone" \
-            -sdk iphoneos \
-            -configuration Release \
-            CODE_SIGN_IDENTITY="" \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log
-          STATUS=$?
-          echo "=== HATALAR ==="
-                    grep -nE "error:|Permission denied|command not found|PhaseScriptExecution|No such file" build.log | head -30
-          exit $STATUS
+          find . -name "*.sh" -exec chmod +x {} \;
+          chmod +x usymtool usymtoolarm64
+      - name: Keychain hazirla
+        script: keychain initialize
+      - name: Sertifika ve profil indir
+        script: |
+          app-store-connect fetch-signing-files "$BUNDLE_ID" \
+            --type IOS_APP_STORE \
+            --create
+          keychain add-certificates
+      - name: Profilleri uygula
+        script: xcode-project use-profiles
+      - name: Build numarasini artir
+        script: |
+          xcode-project agvtool new-version-all $BUILD_NUMBER
+      - name: IPA olustur
+        script: |
+          xcode-project build-ipa \
+            --project "Unity-iPhone.xcodeproj" \
+            --scheme "Unity-iPhone"
     artifacts:
-      - build/ios/**/*.app
+      - build/ios/ipa/*.ipa
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
