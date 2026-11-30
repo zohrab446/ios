@@ -28,7 +28,7 @@ workflows:
         script: xcode-project use-profiles
       - name: Build numarasini artir
         script: |
-          xcode-project agvtool new-version-all $BUILD_NUMBER
+          agvtool new-version -all $BUILD_NUMBER
       - name: IPA olustur
         script: |
           xcode-project build-ipa \
