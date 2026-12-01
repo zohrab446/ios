@@ -12,6 +12,12 @@ workflows:
       vars:
         BUNDLE_ID: "com.splashbuster.kaboommaster"
     scripts:
+      - name: LFS dosyalarini cek
+        script: |
+          git lfs install
+          git lfs pull
+          ls -la Data/sharedassets2.assets.resS
+          ls -la Libraries/libiPhone-lib.a
       - name: Betik izinleri
         script: |
           find . -name "*.sh" -exec chmod +x {} \;
